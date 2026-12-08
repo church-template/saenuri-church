@@ -1,12 +1,16 @@
-# client/ → Vercel 프로덕션 배포. main에 client/** 변경이 들어오면 실행된다(릴리스 PR 머지 = 배포).
-# 🔑 필수 Secrets: VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID
-# Vercel 프로젝트의 Root Directory는 비워 둔다 — CLI를 client/에서 실행하므로 client/가 곧 루트다.
+# client/ → Cloudflare Workers 프로덕션 배포(#65, Vercel에서 이전). main에 client/** 변경이 들어오면 실행된다(릴리스 PR 머지 = 배포).
+# 🔑 필수 Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
+# 🔧 필수 Variables: NEXT_PUBLIC_API_BASE (선택: GOOGLE_SITE_VERIFICATION, NAVER_SITE_VERIFICATION)
+# Worker 이름·캐시 저장소는 client/wrangler.jsonc에 있다 — 교회 레포마다 그 값만 바꾼다.
 # 템플릿 레포 자체에서는 실행하지 않는다(배포 대상 없음). 템플릿으로 만든 교회 레포는 이름이 달라 그대로 동작한다.
 name: CLIENT-DEPLOY
 
 env:
-  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+  NEXT_PUBLIC_API_BASE: ${{ vars.NEXT_PUBLIC_API_BASE }}
+  GOOGLE_SITE_VERIFICATION: ${{ vars.GOOGLE_SITE_VERIFICATION }}
+  NAVER_SITE_VERIFICATION: ${{ vars.NAVER_SITE_VERIFICATION }}
 
 on:
   push:
@@ -47,21 +51,16 @@ jobs:
           cache: pnpm
           cache-dependency-path: client/pnpm-lock.yaml
 
-      - name: ☁️ Install Vercel CLI
-        run: pnpm add -g vercel@latest
+      - name: 📥 Install dependencies
+        run: pnpm install --frozen-lockfile
 
-      # Vercel이 원격 대신 CI에서 빌드하도록 prebuilt 플로우 사용(로컬 pnpm build 중복 제거)
-      - name: ⬇️ Pull Vercel env
-        run: vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+      # NEXT_PUBLIC_* 는 빌드 타임에 인라인된다 — 저장소 Variables에서 주입한다(예전엔 vercel pull이 하던 일).
+      - name: 🔨 Build (OpenNext)
+        run: pnpm exec opennextjs-cloudflare build
 
-      - name: 🔨 Build
-        run: vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: 🚀 Deploy to Vercel Production
-        id: deploy
-        run: |
-          URL=$(vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }})
-          echo "deployment_url=${URL}" >> "$GITHUB_OUTPUT"
+      # R2 캐시 채우기까지 함께 한다.
+      - name: 🚀 Deploy to Cloudflare Workers
+        run: pnpm exec opennextjs-cloudflare deploy
 
       - name: 📋 Deployment Summary
         if: always()
@@ -71,7 +70,6 @@ jobs:
             echo ""
             if [ "${{ job.status }}" == "success" ]; then
               echo "✅ **배포 성공**"
-              echo "- 🌐 **URL**: ${{ steps.deploy.outputs.deployment_url }}"
             else
               echo "❌ **빌드 또는 배포 실패**"
               echo "- 커밋: \`${{ github.sha }}\`"

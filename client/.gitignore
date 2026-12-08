@@ -50,3 +50,8 @@ next-env.d.ts
 # ====================================================================
 /.idea
 /.claude/settings.local.json
+
+# cloudflare (OpenNext 빌드 산출물·로컬 상태)
+/.open-next/
+/.wrangler/
+.dev.vars

@@ -18,7 +18,7 @@
 2. 확인 방법에서 **HTML 태그** 선택 → `content="..."` 안의 값만 복사
 3. 네이버 서치어드바이저(https://searchadvisor.naver.com) 접속 → 웹마스터 도구 → 사이트 등록 → `https://www.example.com` 입력
 4. 소유확인 방법에서 **HTML 태그** 선택 → `content="..."` 안의 값만 복사
-5. Vercel 대시보드 → 프로젝트 → Settings → Environment Variables에 등록:
+5. GitHub 저장소 → Settings → Secrets and variables → Actions → Variables에 등록:
    - `GOOGLE_SITE_VERIFICATION` = (2에서 복사한 값)
    - `NAVER_SITE_VERIFICATION` = (4에서 복사한 값)
 6. **재배포** (env는 빌드 시 주입되므로 재배포해야 태그가 나온다)
