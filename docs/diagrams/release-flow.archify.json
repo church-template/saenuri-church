@@ -163,7 +163,7 @@
       "col": 4,
       "type": "backend",
       "label": "CLIENT-DEPLOY",
-      "sublabel": "vercel build",
+      "sublabel": "opennext build",
       "sources": [
         {
           "path": ".github/workflows/CLIENT-DEPLOY.yaml",
@@ -177,8 +177,8 @@
       "lane": "client_lane",
       "col": 5,
       "type": "cloud",
-      "label": "Vercel 프로덕션",
-      "sublabel": "deploy --prebuilt",
+      "label": "Workers 프로덕션",
+      "sublabel": "opennext deploy",
       "sources": [
         {
           "path": ".github/workflows/CLIENT-DEPLOY.yaml",

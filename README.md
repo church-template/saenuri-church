@@ -7,7 +7,7 @@
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?logo=cloudflare&logoColor=white)
 
 [한눈에 보기](#한눈에-보기) · [빠른 시작](#빠른-시작) · [Git Flow](#git-flow) · [새 교회 만들기](#새-교회-만들기) · [Secrets](#secrets)
 
@@ -17,10 +17,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/runtime-dark.svg">
-  <img alt="런타임 구조: 방문자가 Vercel의 Next.js 페이지를 보고, 공개 페이지는 서버 컴포넌트가 fetch+ISR로, 회원 화면은 브라우저가 authFetch(JWT)로 Caddy를 거쳐 Spring Boot API를 호출한다. API는 PostgreSQL, Redis(토큰·메인 캐시), uploads 볼륨(미디어 파일)을 쓴다." src="docs/diagrams/runtime-light.svg">
+  <img alt="런타임 구조: 방문자가 Cloudflare Workers의 Next.js 페이지를 보고, 공개 페이지는 서버 컴포넌트가 fetch+ISR로, 회원 화면은 브라우저가 authFetch(JWT)로 Caddy를 거쳐 Spring Boot API를 호출한다. API는 PostgreSQL, Redis(토큰·메인 캐시), uploads 볼륨(미디어 파일)을 쓴다." src="docs/diagrams/runtime-light.svg">
 </picture>
 
-- **공개 페이지**(메인·공지·일정·주보 등) — Vercel의 서버 컴포넌트가 API를 `fetch` + ISR(60초)로 읽는다.
+- **공개 페이지**(메인·공지·일정·주보 등) — Cloudflare Workers의 서버 컴포넌트가 API를 `fetch` + ISR(60초)로 읽는다.
 - **회원·관리자 화면**(설교·갤러리·통독·차량·관리) — 브라우저가 `authFetch`로 JWT를 붙여 API를 직접 호출한다.
 - **백엔드는 공용** — 서버 하나([church-backend](https://github.com/church-template/church-backend))를 여러 교회가 함께 쓰고, API 주소 앞부분 `/church/<교회키>`로 교회를 구분한다.
 
@@ -61,7 +61,7 @@ pnpm dev                              # http://localhost:3000
 1. 이슈를 만든다 → 댓글로 받은 이름으로 `develop`에서 브랜치를 딴다.
 2. 커밋 → `develop`으로 PR.
 3. 릴리스할 때 `develop` → `main` PR을 연다. projectops가 커밋 제목으로 버전을 정하고, 릴리스 노트(`CHANGELOG`)를 쓰고, 자동 머지 후 태그를 단다.
-4. `main`에 `client/**` 변경이 들어오면 `CLIENT-DEPLOY`가 Vercel로 배포한다. 릴리스는 버전 파일(`client/package.json`)이 바뀌므로 매번 배포된다.
+4. `main`에 `client/**` 변경이 들어오면 `CLIENT-DEPLOY`가 Cloudflare Workers로 배포한다. 릴리스는 버전 파일(`client/package.json`)이 바뀌므로 매번 배포된다.
 
 ### 커밋 제목 = 버전
 
@@ -97,7 +97,7 @@ pnpm dev                              # http://localhost:3000
    | `photos/`, `history/`, `dept/`, `location/` | 상수의 경로만 맞추면 됨 |
 
 4. 백엔드 — 공용 서버에 교회를 등록한다(스크립트 1회, 재배포 없음): church-backend의 [setup-new-church.md](https://github.com/church-template/church-backend/blob/main/docs/setup-new-church.md). 프론트의 `NEXT_PUBLIC_API_BASE`는 `https://<API 도메인>/church/<교회키>`로 둔다.
-5. 배포 연결 — 아래 Secrets를 실제 값으로 등록하고, Vercel 프로젝트를 만든다(Root Directory는 비워 둔다 — 배포 워크플로가 `client/`에서 CLI를 실행한다).
+5. 배포 연결 — 아래 Secrets를 실제 값으로 등록하고, 저장소 Variables에 `NEXT_PUBLIC_API_BASE`를 넣는다. Cloudflare에 R2 버킷과 D1 데이터베이스를 하나씩 만들어 `client/wrangler.jsonc`의 `name`·`service`·`routes`·`bucket_name`·`database_*`를 교회 값으로 바꾼다. 도메인은 Cloudflare DNS에 `www`와 apex 레코드를 '프록시됨'으로 둔다.
 6. 첫 릴리스 — `develop` → `main` PR을 열면 사이트가 열린다.
 
 ## Secrets
@@ -106,8 +106,8 @@ pnpm dev                              # http://localhost:3000
 
 | 이름 | 쓰는 곳 | 어디서 |
 |---|---|---|
-| `VERCEL_TOKEN` | CLIENT-DEPLOY | Vercel → Account Settings → Tokens |
-| `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` | CLIENT-DEPLOY | `client/`에서 `vercel link` 후 `.vercel/project.json`의 `orgId`·`projectId` |
+| `CLOUDFLARE_API_TOKEN` | CLIENT-DEPLOY | Cloudflare → 프로필 → API 토큰 → "Cloudflare Workers 편집" 템플릿에 D1 편집 권한 추가 |
+| `CLOUDFLARE_ACCOUNT_ID` | CLIENT-DEPLOY | Cloudflare 대시보드 주소의 계정 ID |
 | `_GITHUB_PAT_TOKEN` | projectops | **릴리스 자동 머지가 배포를 깨우려면 필요하다** — 기본 `GITHUB_TOKEN`으로 머지하면 그 push가 후속 워크플로(CLIENT-DEPLOY)를 트리거하지 않는다. org 시크릿으로 두면 레포마다 등록할 필요 없음 (scope: `repo`, `workflow`) |
 
 이 템플릿 레포(`church-template/church-template`) 자체에서는 배포 워크플로가 실행되지 않습니다.

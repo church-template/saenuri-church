@@ -6,7 +6,7 @@
 
 - 작업은 `develop`(작업 브랜치 → `develop` PR). `main`은 릴리스 전용.
 - `develop` → `main` 릴리스 PR을 열면 `PROJECT-COMMON-RELEASE-CHANGELOG`가 커밋 제목으로 버전을 정하고 릴리스 노트를 쓴 뒤 자동 머지·태그한다.
-- `main`에 `client/**` 변경이 들어오면 `CLIENT-DEPLOY`(Vercel)가 돈다. 백엔드 배포는 church-backend 레포 소관이다.
+- `main`에 `client/**` 변경이 들어오면 `CLIENT-DEPLOY`(Cloudflare Workers)가 돈다. 백엔드 배포는 church-backend 레포 소관이다.
 
 ## 손으로 고치지 말 것
 

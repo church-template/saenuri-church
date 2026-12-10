@@ -1,0 +1,39 @@
+// Cloudflare Workers 배포 설정(#65). 교회별로 달라지는 값은 name·service·routes·bucket_name·database_*.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "saenuri-church",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true },
+  // 실제 도메인. apex도 Worker가 받아 next.config.ts의 redirects로 www에 넘긴다.
+  // 경로(route) 방식이라 Cloudflare DNS에 두 호스트의 레코드가 '프록시됨'으로 있어야 한다.
+  "routes": [
+    { "pattern": "www.snrbtc.com/*", "zone_name": "snrbtc.com" },
+    { "pattern": "snrbtc.com/*", "zone_name": "snrbtc.com" }
+  ],
+  "workers_dev": true,
+  // 재검증 요청을 자기 자신에게 보내는 데 쓴다 — service는 name과 같아야 한다.
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "saenuri-church" }],
+  // ISR 페이지 캐시
+  "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "saenuri-church-cache" }],
+  // 시간 기반 재검증 큐
+  "durable_objects": {
+    "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  // revalidateTag 기록
+  "d1_databases": [
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "saenuri-church-tag-cache",
+      "database_id": "25428a59-0c50-4760-87c9-5bc128230600"
+    }
+  ],
+  // next/image 최적화
+  "images": { "binding": "IMAGES" }
+}

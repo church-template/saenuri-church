@@ -717,26 +717,26 @@ svg[data-node-ui][data-preset="editorial"] :is([data-graph-role="structural-fram
         <text x="472" y="398.7" class="t-backend" font-size="7" text-anchor="middle">main + 버전 태그</text>
         </g>
 
-        <g id="node-client_deploy" data-node-id="client_deploy" data-node-label="CLIENT-DEPLOY" tabindex="0" role="button" aria-label="CLIENT-DEPLOY 포커스, vercel build, client 배포 › 바뀐 쪽 배포" aria-pressed="false" data-node-kind="backend" data-node-sublabel="vercel build" data-node-context="client 배포 › 바뀐 쪽 배포">
-          <title>CLIENT-DEPLOY · vercel build · client 배포 › 바뀐 쪽 배포</title>
+        <g id="node-client_deploy" data-node-id="client_deploy" data-node-label="CLIENT-DEPLOY" tabindex="0" role="button" aria-label="CLIENT-DEPLOY 포커스, opennext build, client 배포 › 바뀐 쪽 배포" aria-pressed="false" data-node-kind="backend" data-node-sublabel="opennext build" data-node-context="client 배포 › 바뀐 쪽 배포">
+          <title>CLIENT-DEPLOY · opennext build · client 배포 › 바뀐 쪽 배포</title>
           <rect x="546" y="472" width="92" height="52" rx="8" class="c-mask"/>
           <rect x="546" y="472" width="92" height="52" rx="8" class="c-backend" data-animate="node" style="--step: 11; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="backend" class="semantic-sigil s-backend" transform="translate(552 478) scale(0.6875)">
             <path d="M6 3 3 8l3 5M10 3l3 5-3 5"/>
           </g>
           <text data-node-label="" x="592" y="503.7" class="t-primary" font-size="10.7" font-weight="600" text-anchor="middle">CLIENT-DEPLOY</text>
-          <text x="592" y="516" class="t-muted" font-size="8" text-anchor="middle">vercel build</text>
+          <text x="592" y="516" class="t-muted" font-size="8" text-anchor="middle">opennext build</text>
         </g>
 
-        <g id="node-vercel" data-node-id="vercel" data-node-label="Vercel 프로덕션" tabindex="0" role="button" aria-label="Vercel 프로덕션 포커스, deploy --prebuilt, client 배포 › 바뀐 쪽 배포" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="deploy --prebuilt" data-node-context="client 배포 › 바뀐 쪽 배포">
-          <title>Vercel 프로덕션 · deploy --prebuilt · client 배포 › 바뀐 쪽 배포</title>
+        <g id="node-vercel" data-node-id="vercel" data-node-label="Workers 프로덕션" tabindex="0" role="button" aria-label="Workers 프로덕션 포커스, opennext deploy, client 배포 › 바뀐 쪽 배포" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="opennext deploy" data-node-context="client 배포 › 바뀐 쪽 배포">
+          <title>Workers 프로덕션 · opennext deploy · client 배포 › 바뀐 쪽 배포</title>
           <rect x="670" y="472" width="96" height="52" rx="8" class="c-mask"/>
           <rect x="670" y="472" width="96" height="52" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(676 478) scale(0.6875)">
             <path d="M4.3 12.5h7.3a2.4 2.4 0 0 0 .2-4.8 4 4 0 0 0-7.5-1.3A3.1 3.1 0 0 0 4.3 12.5Z"/>
           </g>
-          <text data-node-label="" x="718" y="504.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Vercel 프로덕션</text>
-          <text x="718" y="519.3" class="t-muted" font-size="8" text-anchor="middle">deploy --prebuilt</text>
+          <text data-node-label="" x="718" y="504.7" class="t-primary" font-size="9.7" font-weight="600" text-anchor="middle">Workers 프로덕션</text>
+          <text x="718" y="519.3" class="t-muted" font-size="8" text-anchor="middle">opennext deploy</text>
         </g>
 
         <g id="node-image_push" data-node-id="image_push" data-node-label="GHCR 이미지" tabindex="0" role="button" aria-label="GHCR 이미지 포커스, 버전 태그 push, server 배포 › 바뀐 쪽 배포" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="버전 태그 push" data-node-context="server 배포 › 바뀐 쪽 배포">
